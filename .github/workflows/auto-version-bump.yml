@@ -74,7 +74,6 @@ jobs:
         if: steps.bot_check.outputs.skip != 'true' && steps.bump.outputs.bump != ''
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.PR_WRITE_TOKEN || secrets.GITHUB_TOKEN }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
           ref: ${{ github.event.pull_request.head.ref }}
 
@@ -117,6 +116,4 @@ jobs:
           gh api repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments \
             -f body="Version bumped to ${NEW_VERSION} using '${{ steps.bump.outputs.bump }}'."
 
-    # Note:
-    # - For PRs from forks, pushing changes may require a PAT with 'repo' scope.
-    #   Create a secret named PR_WRITE_TOKEN in the base repository for this workflow to push back to the fork.
+    # Note: the built-in token cannot push to forks, so PRs from forks need a manual bump.
