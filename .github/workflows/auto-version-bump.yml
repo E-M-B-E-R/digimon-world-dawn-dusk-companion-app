@@ -95,7 +95,7 @@ jobs:
             echo "No changes to commit."
             exit 0
           fi
-          git add package.json
+          git add package.json package-lock.json
           git commit -m "chore: bump version (${{ steps.bump.outputs.bump }}) [skip ci]"
           git push origin HEAD:${{ github.event.pull_request.head.ref }}
 
@@ -105,7 +105,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh api repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels \
-            -f labels='["version-bumped"]'
+            -f 'labels[]=version-bumped'
 
       - name: Comment summary
         if: steps.bot_check.outputs.skip != 'true' && steps.bump.outputs.bump != ''
