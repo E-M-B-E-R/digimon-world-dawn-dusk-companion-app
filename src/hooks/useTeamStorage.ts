@@ -8,22 +8,22 @@ function compactAndPad(ids: Array<string | null | undefined>, size: number): Arr
   return [...compact, ...Array(Math.max(0, size - compact.length)).fill(null)];
 }
 
-export function useTeamStorage(maxSize = MAX_TEAM_SIZE) {
-  const [team, setTeam] = useState<Array<string | null>>(Array(maxSize).fill(null));
-
-  useEffect(() => {
-    const saved = localStorage.getItem(TEAM_STORAGE_KEY);
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          setTeam(compactAndPad(parsed, maxSize).slice(0, maxSize));
-        }
-      } catch (e) {
-        console.error('Failed to load team:', e);
-      }
+function loadTeam(maxSize: number): Array<string | null> {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(TEAM_STORAGE_KEY) ?? '[]');
+    if (Array.isArray(parsed)) {
+      return compactAndPad(parsed, maxSize).slice(0, maxSize);
     }
-  }, [maxSize]);
+  } catch (e) {
+    console.error('Failed to load team:', e);
+  }
+  return Array(maxSize).fill(null);
+}
+
+export function useTeamStorage(maxSize = MAX_TEAM_SIZE) {
+  // Load during state initialization, not in an effect: otherwise the save effect
+  // below overwrites the stored team with an empty one if we unmount right after mounting.
+  const [team, setTeam] = useState<Array<string | null>>(() => loadTeam(maxSize));
 
   useEffect(() => {
     localStorage.setItem(TEAM_STORAGE_KEY, JSON.stringify(team.filter(Boolean)));

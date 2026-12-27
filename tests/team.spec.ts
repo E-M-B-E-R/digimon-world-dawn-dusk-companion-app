@@ -118,3 +118,34 @@ test.describe('My Team', () => {
     await expect(page).toHaveURL(/#evolution/);
   });
 });
+
+for (const [device, viewport] of [
+  ['desktop', { width: 1280, height: 800 }],
+  ['mobile', { width: 390, height: 800 }],
+] as const) {
+  test.describe(`My Team persistence (${device})`, () => {
+    test.use({ viewport });
+
+    test('keeps the team and its name after leaving the site and returning', async ({ page }) => {
+      await page.goto('/');
+
+      await page.getByRole('heading', { level: 2 }).click();
+      const nameInput = page.locator('input[type="text"]').first();
+      await nameInput.fill('My Dragon Team');
+      await nameInput.press('Enter');
+
+      await page.locator('div[role="button"]').first().click();
+      await page.locator('input[type="text"]').last().fill('Agumon');
+      await page.getByTestId('search-suggestions').getByText('Agumon', { exact: true }).first().click();
+
+      const removeButtons = page.getByRole('button', { name: 'Remove from team', exact: true });
+      await expect(removeButtons).toHaveCount(1);
+
+      await page.goto('about:blank');
+      await page.goto('/');
+
+      await expect(removeButtons).toHaveCount(1);
+      await expect(page.getByRole('heading', { name: 'My Dragon Team' })).toBeVisible();
+    });
+  });
+}
