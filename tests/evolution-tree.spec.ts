@@ -61,3 +61,15 @@ test.describe('Evolution Tree', () => {
     expect(expandedCount).toBeGreaterThan(collapsedCount);
   });
 });
+
+test('links evolutions listed under an alternate name', async ({ page }) => {
+  // evo_lines.json lists Lalamon's evolutions under "Raramon"
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Evolution Tree' }).click();
+  await page.getByPlaceholder('Search Digimon...').fill('Lalamon');
+  await page.getByTestId('search-suggestions').getByText('Lalamon', { exact: true }).click();
+
+  const nodes = page.getByTestId('digimon-node');
+  await expect(nodes.filter({ hasText: 'Sunflowmon' })).toHaveCount(1);
+  await expect(nodes.filter({ hasText: 'Red Vegiemon' })).toHaveCount(1);
+});

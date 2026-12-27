@@ -169,6 +169,24 @@ function formatEvoRequirements(evoReqs: Record<string, any> | undefined): string
   return requirements.length > 0 ? requirements.join(',\n') : undefined;
 }
 
+const toId = (name: string) => name.toLowerCase().replace(/\s+/g, '');
+
+// The evolution files mix naming styles (e.g. "Raramon" for Lalamon), so also accept
+// each Digimon's alternate and short names. Full names are added last so they win.
+const idByName = new Map<string, string>();
+(rawDigimonData as any[]).forEach(d => {
+  [...(d.altNames ?? []), d.shortName].filter(Boolean).forEach((alias: string) => {
+    idByName.set(toId(alias), toId(d.fullName));
+  });
+});
+(rawDigimonData as any[]).forEach(d => idByName.set(toId(d.fullName), toId(d.fullName)));
+
+function resolveDigimonId(name: string): string {
+  const id = idByName.get(toId(name));
+  if (!id) console.warn(`Unknown Digimon "${name}" in evolution data`);
+  return id ?? toId(name);
+}
+
 function transformEvoLines(): Evolution[] {
   const evolutions: Evolution[] = [];
   
@@ -183,17 +201,17 @@ function transformEvoLines(): Evolution[] {
   
   Object.entries(rawEvoLines as Record<string, any>).forEach(([_startPoint, evolutions_obj]) => {
     Object.entries(evolutions_obj as Record<string, string[]>).forEach(([fromName, toNames]) => {
-      const fromId = fromName.toLowerCase().replace(/\s+/g, '');
+      const fromId = resolveDigimonId(fromName);
       
       toNames.forEach(toName => {
-        const toId = toName.toLowerCase().replace(/\s+/g, '');
+        const targetId = resolveDigimonId(toName);
         // Get evoReqs from the "to" (evolved) Digimon
-        const evoReqs = evoReqsMap.get(toId);
+        const evoReqs = evoReqsMap.get(targetId);
         const requirements = formatEvoRequirements(evoReqs);
         
         evolutions.push({
           from: fromId,
-          to: toId,
+          to: targetId,
           requirements
         });
       });
@@ -211,18 +229,18 @@ function transformArmorEvos(): Evolution[] {
   };
   
   Object.entries(rawArmorEvos as Record<string, any>).forEach(([baseName, baseData]) => {
-    const baseId = baseName.toLowerCase().replace(/\s+/g, '');
+    const baseId = resolveDigimonId(baseName);
     
     Object.entries(baseData.eggs as Record<string, any>).forEach(([eggType, eggData]) => {
       const toName = eggData.result;
-      const toId = toName.toLowerCase().replace(/\s+/g, '');
+      const targetId = resolveDigimonId(toName);
       const eggReq = formatEgg(eggType);
       const otherReqs = formatEvoRequirements(eggData.reqs);
       const requirements = otherReqs ? `${eggReq},\n${otherReqs}` : eggReq;
       
       evolutions.push({
         from: baseId,
-        to: toId,
+        to: targetId,
         requirements
       });
     });
