@@ -243,6 +243,15 @@
 [data-stage='Ultimate'] { --stage: var(--color-purple-600); }
 [data-stage='Mega'] { --stage: var(--color-red-600); }
 
+/* ---------- Tree panel (desktop) ----------
+ * The panel fills the space below the header and the tree scrolls inside it, so
+ * the horizontal scrollbar stays on screen. Very short windows scroll the page. */
+
+.dw-fit-window { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+.dw-tree-main { display: flex; flex: 1; width: 100%; min-height: 360px; }
+.dw-tree-panel { flex: 1; min-width: 0; min-height: 0; }
+.dw-tree-scroll { height: 100%; }
+
 /* ---------- My Team ---------- */
 
 .dw-team { width: 100%; max-width: 800px; margin: 0 auto; padding: 24px 16px 40px; }

@@ -72,10 +72,9 @@ export function EvolutionTreeGraph({
 
   return (
     <div
-      className={`relative w-full overflow-auto rounded-lg p-8 ${
+      className={`dw-tree-scroll relative w-full overflow-auto rounded-lg p-8 ${
         darkMode ? 'bg-[#3e3d32]' : 'bg-gradient-to-br from-gray-50 to-gray-100'
       }`}
-      style={{ minHeight: '600px' }}
     >
       {digimonName && firstNode && (
         <h2
