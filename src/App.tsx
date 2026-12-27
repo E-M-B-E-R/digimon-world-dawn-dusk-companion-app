@@ -162,7 +162,10 @@ export default function App() {
   }
 
   return (
-    <div className={appClass} style={appStyle}>
+    <div
+      className={`${appClass} ${currentView === 'evolution' ? 'dw-fit-window' : ''}`}
+      style={appStyle}
+    >
       <AppHeader
         title="Digimon Evolution Tree"
         subtitle="Digimon World: Dusk & Dawn"
@@ -187,8 +190,8 @@ export default function App() {
       {currentView === 'team' ? (
         <main>{teamView}</main>
       ) : (
-        <main className="max-w-[95%] mx-auto p-4 md:p-6">
-          <div className={`rounded-xl shadow-lg p-4 md:p-6 ${darkMode ? 'bg-[#3e3d32]' : 'bg-white'}`}>
+        <main className="dw-tree-main max-w-[95%] mx-auto p-4 md:p-6">
+          <div className={`dw-tree-panel rounded-xl shadow-lg p-4 md:p-6 ${darkMode ? 'bg-[#3e3d32]' : 'bg-white'}`}>
             <EvolutionTreeGraph
               rootDigimonId={rootDigimonId}
               digimonData={digimonData}

@@ -73,3 +73,20 @@ test('links evolutions listed under an alternate name', async ({ page }) => {
   await expect(nodes.filter({ hasText: 'Sunflowmon' })).toHaveCount(1);
   await expect(nodes.filter({ hasText: 'Red Vegiemon' })).toHaveCount(1);
 });
+
+test('keeps the horizontal scrollbar on screen without scrolling the page', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Evolution Tree' }).click();
+  await page.getByTestId('digimon-node').first().waitFor();
+
+  const tree = page.locator('.dw-tree-scroll');
+  const { bottom, overflowsX, viewport, pageHeight } = await tree.evaluate(el => ({
+    bottom: el.getBoundingClientRect().bottom,
+    overflowsX: el.scrollWidth > el.clientWidth,
+    viewport: window.innerHeight,
+    pageHeight: document.documentElement.scrollHeight,
+  }));
+  expect(overflowsX).toBe(true);
+  expect(bottom).toBeLessThanOrEqual(viewport);
+  expect(pageHeight).toBeLessThanOrEqual(viewport);
+});
