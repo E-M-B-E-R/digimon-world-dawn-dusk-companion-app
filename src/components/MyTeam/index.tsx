@@ -23,7 +23,9 @@ export function MyTeam({ digimonData, darkMode, themeColor, onSelectDigimon }: M
 
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
   const [isDesktop, setIsDesktop] = useState(false);
-  const [teamName, setTeamName] = useState('My Team');
+  const [teamName, setTeamName] = useState(
+    () => localStorage.getItem(TEAM_NAME_STORAGE_KEY) || 'My Team'
+  );
   const [isEditingName, setIsEditingName] = useState(false);
   const [tempName, setTempName] = useState('');
 
@@ -35,11 +37,6 @@ export function MyTeam({ digimonData, darkMode, themeColor, onSelectDigimon }: M
     checkViewport();
     window.addEventListener('resize', checkViewport);
     return () => window.removeEventListener('resize', checkViewport);
-  }, []);
-
-  useEffect(() => {
-    const saved = localStorage.getItem(TEAM_NAME_STORAGE_KEY);
-    if (saved) setTeamName(saved);
   }, []);
 
   useEffect(() => {
