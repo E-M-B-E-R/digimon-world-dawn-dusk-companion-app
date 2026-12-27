@@ -1,3 +1,5 @@
+import { Pencil } from 'lucide-react';
+
 interface TeamHeaderProps {
   teamName: string;
   isEditing: boolean;
@@ -6,8 +8,9 @@ interface TeamHeaderProps {
   onStartEdit: () => void;
   onSave: () => void;
   onKeyDown: (e: React.KeyboardEvent) => void;
-  darkMode: boolean;
   nameInputRef: React.RefObject<HTMLInputElement>;
+  filledCount: number;
+  teamSize: number;
 }
 
 export function TeamHeader({
@@ -18,38 +21,41 @@ export function TeamHeader({
   onStartEdit,
   onSave,
   onKeyDown,
-  darkMode,
   nameInputRef,
+  filledCount,
+  teamSize,
 }: TeamHeaderProps) {
-  if (isEditing) {
-    return (
-      <div className="flex items-center justify-center mb-6 gap-2">
+  return (
+    <div className="dw-team-header">
+      {isEditing ? (
         <input
           ref={nameInputRef}
           type="text"
+          aria-label="Team name"
           value={tempName}
           onChange={e => onTempNameChange(e.target.value)}
           onKeyDown={onKeyDown}
           onBlur={onSave}
-          className={`text-3xl text-center font-medium rounded px-3 py-1 ${
-            darkMode
-              ? 'bg-[#49483e] text-[#f8f8f2] border border-[#75715e] focus:outline-none focus:ring-2 focus:ring-[#a6a49f]'
-              : 'bg-gray-50 text-gray-900 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500'
-          }`}
+          className="dw-team-name-input"
         />
+      ) : (
+        <div className="dw-team-title">
+          <h2 className="dw-team-name" onClick={onStartEdit} title="Click to rename your team">
+            {teamName}
+          </h2>
+          <button aria-label="Rename team" onClick={onStartEdit} className="dw-team-rename">
+            <Pencil size={16} />
+          </button>
+        </div>
+      )}
+      <div className="dw-team-count">
+        <span className="dw-team-meter" aria-hidden="true">
+          {Array.from({ length: teamSize }, (_, i) => (
+            <i key={i} className={i < filledCount ? 'is-on' : ''} />
+          ))}
+        </span>
+        <span>{filledCount}/{teamSize}</span>
       </div>
-    );
-  }
-
-  return (
-    <h2
-      onClick={onStartEdit}
-      className={`text-3xl mb-6 text-center cursor-pointer hover:opacity-70 transition-opacity ${
-        darkMode ? 'text-[#f8f8f2]' : 'text-gray-900'
-      }`}
-      title="Click to rename your team"
-    >
-      {teamName}
-    </h2>
+    </div>
   );
 }

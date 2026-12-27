@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
 import { digimonData, evolutions } from './data/digimon-data';
 import { EvolutionTreeGraph } from './components/EvolutionTreeGraph';
 import { DigimonDetails } from './components/DigimonDetails';
@@ -8,6 +7,7 @@ import { MyTeam } from './components/MyTeam';
 import { useIsMobile } from './components/ui/use-mobile';
 import { useDigimonSearch } from './hooks/useDigimonSearch';
 import { DigimonSearchBar } from './components/shared/DigimonSearchBar';
+import { AppHeader } from './components/shared/AppHeader';
 
 const LIGHT_MODE_COLOR = '#F8AE5C'; // Orange
 const DARK_MODE_COLOR = '#A398D3'; // Light purple
@@ -104,191 +104,90 @@ export default function App() {
   const currentRootDigimon = digimonData.find(d => d.id === rootDigimonId);
   const modalDigimon = modalDigimonId ? digimonData.find(d => d.id === modalDigimonId) : null;
 
+  const appClass = `dw-app min-h-screen ${
+    darkMode ? 'dw-dark bg-[#272822]' : 'bg-gradient-to-br from-slate-100 via-slate-200 to-slate-300'
+  }`;
+  const appStyle = { '--accent': themeColor } as React.CSSProperties;
+
+  const headerProps = {
+    themeColor,
+    onThemeColorChange: handleColorChange,
+    darkMode,
+    onToggleDarkMode: handleDarkModeToggle,
+    currentView,
+    onViewChange: setCurrentView,
+  };
+
+  const teamView = <MyTeam digimonData={digimonData} onSelectDigimon={handleTeamDigimonSelect} />;
+
+  const detailsModal = showDetails && modalDigimon && (
+    <div
+      data-testid="modal-backdrop"
+      className="fixed dw-backdrop"
+      onClick={() => setShowDetails(false)}
+    >
+      <div onClick={(e) => e.stopPropagation()}>
+        <DigimonDetails
+          digimon={modalDigimon}
+          onClose={() => { setShowDetails(false); setModalDigimonId(null); }}
+          onDigimonClick={(newDigimon) => setModalDigimonId(newDigimon.id)}
+        />
+      </div>
+    </div>
+  );
+
   // If mobile, render full-screen vertical view
   if (isMobile) {
     return (
-      <>
+      <div className={appClass} style={appStyle}>
         {currentView === 'team' ? (
-          <div className="flex flex-col min-h-screen">
-            <header className="text-white sticky top-0 z-50 shadow-lg flex-shrink-0" style={{ backgroundColor: themeColor }}>
-              <div className="px-4 py-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="w-10"></div>
-                  <h1 className="text-2xl">Digimon Evolution</h1>
-                  <button
-                    onClick={handleDarkModeToggle}
-                    className="p-2 hover:bg-white/10 rounded-lg transition-colors"
-                  >
-                    {darkMode ? <Sun size={20} /> : <Moon size={20} />}
-                  </button>
-                </div>
-
-                {/* Navigation Tabs */}
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setCurrentView('evolution')}
-                    className={`flex-1 py-2 px-4 rounded-lg transition-colors ${
-                      currentView === 'evolution'
-                        ? 'bg-white/20 text-white font-medium'
-                        : 'text-white/70 hover:bg-white/10'
-                    }`}
-                  >
-                    Evolution Tree
-                  </button>
-                  <button
-                    onClick={() => setCurrentView('team')}
-                    className={`flex-1 py-2 px-4 rounded-lg transition-colors ${
-                      currentView === 'team'
-                        ? 'bg-white/20 text-white font-medium'
-                        : 'text-white/70 hover:bg-white/10'
-                    }`}
-                  >
-                    My Team
-                  </button>
-                </div>
-              </div>
-            </header>
-            <MyTeam
-              digimonData={digimonData}
-              darkMode={darkMode}
-              themeColor={themeColor}
-              onSelectDigimon={handleTeamDigimonSelect}
-            />
-          </div>
+          <>
+            <AppHeader title="Digimon Evolution" {...headerProps} />
+            {teamView}
+          </>
         ) : (
           <VerticalEvolutionView
             digimonData={digimonData}
             evolutions={evolutions}
             onDigimonClick={handleDigimonClick}
+            headerProps={headerProps}
             darkMode={darkMode}
-            setDarkMode={setDarkMode}
-            headerColor={themeColor}
-            setHeaderColor={setThemeColor}
             lineColor={themeColor}
-            setLineColor={setThemeColor}
-            currentView={currentView}
-            setCurrentView={setCurrentView}
             initialRootDigimonId={rootDigimonId}
           />
         )}
-        
-        {/* Details Modal */}
-        {showDetails && modalDigimon && (
-          <div 
-            data-testid="modal-backdrop"
-            className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-            onClick={() => setShowDetails(false)}
-          >
-            <div onClick={(e) => e.stopPropagation()}>
-              <DigimonDetails 
-                digimon={modalDigimon} 
-                onClose={() => { setShowDetails(false); setModalDigimonId(null); }}
-                onDigimonClick={(newDigimon) => {
-                  setModalDigimonId(newDigimon.id);
-                }}
-                darkMode={darkMode}
-              />
-            </div>
-          </div>
-        )}
-      </>
+        {detailsModal}
+      </div>
     );
   }
 
   return (
-    <div className={`min-h-screen ${darkMode ? 'bg-[#272822]' : 'bg-gradient-to-br from-slate-100 via-slate-200 to-slate-300'}`}>
-      {/* Header */}
-      <header className="shadow-md sticky top-0 z-50" style={{ backgroundColor: themeColor }}>
-        <div className="max-w-[95%] mx-auto px-4 py-4">
-          <div className="flex flex-col items-center gap-4">
-            {/* Title and Controls */}
-            <div className="w-full flex items-center justify-between">
-              <div className="flex-1" />
-              
-              <div className="text-center">
-                <h1 className="text-3xl md:text-4xl text-white">
-                  Digimon Evolution Tree
-                </h1>
-                <p className={`text-sm mt-1 ${darkMode ? 'text-gray-200' : 'text-gray-800'}`}>
-                  Digimon World: Dusk & Dawn
-                </p>
-              </div>
-              
-              {/* Color Picker and Dark Mode */}
-              <div className="flex-1 flex items-center justify-end gap-3">
-                <div className="flex items-center gap-2">
-                  <label className="text-xs text-gray-300">Theme:</label>
-                  <input
-                    type="color"
-                    value={themeColor}
-                    onChange={(e) => handleColorChange(e.target.value)}
-                    className="w-10 h-10 rounded cursor-pointer border-2 border-white"
-                  />
-                </div>
-                <button
-                  onClick={handleDarkModeToggle}
-                  className="p-2 hover:bg-white/10 rounded-lg transition-colors text-white"
-                >
-                  {darkMode ? <Sun size={24} /> : <Moon size={24} />}
-                </button>
-              </div>
-            </div>
-            
-            {/* Navigation Tabs */}
-            <div className="flex gap-3 mb-2">
-              <button
-                onClick={() => setCurrentView('evolution')}
-                className={`py-2 px-6 rounded-lg transition-all ${
-                  currentView === 'evolution'
-                    ? 'bg-white/20 text-white font-medium shadow-lg'
-                    : 'text-white/70 hover:bg-white/10'
-                }`}
-              >
-                Evolution Tree
-              </button>
-              <button
-                onClick={() => setCurrentView('team')}
-                className={`py-2 px-6 rounded-lg transition-all ${
-                  currentView === 'team'
-                    ? 'bg-white/20 text-white font-medium shadow-lg'
-                    : 'text-white/70 hover:bg-white/10'
-                }`}
-              >
-                My Team
-              </button>
-            </div>
-            
-            {/* Search Bar - Centered - Only show in evolution view */}
-            {currentView === 'evolution' && (
-            <div className="relative w-full max-w-md">
-              <DigimonSearchBar
-                query={searchQuery}
-                suggestions={suggestions}
-                showSuggestions={showSuggestions}
-                onSearch={handleSearch}
-                onFocus={() => setShowSuggestions(true)}
-                onSelect={d => handleSelectFromSearch(d.id)}
-                placeholder="Search Digimon..."
-                darkMode={darkMode}
-                showType
-                showExclusive
-              />
-            </div>
-            )}
-          </div>
-        </div>
-      </header>
+    <div className={appClass} style={appStyle}>
+      <AppHeader
+        title="Digimon Evolution Tree"
+        subtitle="Digimon World: Dusk & Dawn"
+        {...headerProps}
+      >
+        {currentView === 'evolution' && (
+          <DigimonSearchBar
+            query={searchQuery}
+            suggestions={suggestions}
+            showSuggestions={showSuggestions}
+            onSearch={handleSearch}
+            onFocus={() => setShowSuggestions(true)}
+            onSelect={d => handleSelectFromSearch(d.id)}
+            placeholder="Search Digimon..."
+            showType
+            showExclusive
+          />
+        )}
+      </AppHeader>
 
       {/* Main Content */}
-      <main className="max-w-[95%] mx-auto p-4 md:p-6">
-        {currentView === 'team' ? (
-          <MyTeam
-            digimonData={digimonData}
-            darkMode={darkMode}
-            themeColor={themeColor}
-            onSelectDigimon={handleTeamDigimonSelect}
-          />
-        ) : (
+      {currentView === 'team' ? (
+        <main>{teamView}</main>
+      ) : (
+        <main className="max-w-[95%] mx-auto p-4 md:p-6">
           <div className={`rounded-xl shadow-lg p-4 md:p-6 ${darkMode ? 'bg-[#3e3d32]' : 'bg-white'}`}>
             <EvolutionTreeGraph
               rootDigimonId={rootDigimonId}
@@ -301,32 +200,14 @@ export default function App() {
               isMobile={isMobile}
             />
           </div>
-        )}
-      </main>
-
-      {/* Details Modal */}
-      {showDetails && modalDigimon && (
-        <div 
-          data-testid="modal-backdrop"
-          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-          onClick={() => setShowDetails(false)}
-        >
-          <div onClick={(e) => e.stopPropagation()}>
-            <DigimonDetails 
-              digimon={modalDigimon} 
-              onClose={() => { setShowDetails(false); setModalDigimonId(null); }}
-              onDigimonClick={(newDigimon) => {
-                setModalDigimonId(newDigimon.id);
-              }}
-              darkMode={darkMode}
-            />
-          </div>
-        </div>
+        </main>
       )}
+
+      {detailsModal}
 
       {/* Click overlay to close suggestions */}
       {showSuggestions && (
-        <div 
+        <div
           className="fixed inset-0 z-30"
           onClick={() => setShowSuggestions(false)}
         />

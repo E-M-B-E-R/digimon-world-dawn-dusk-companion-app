@@ -13,10 +13,9 @@ interface DigimonDetailsProps {
   digimon: Digimon;
   onClose: () => void;
   onDigimonClick?: (digimon: Digimon) => void;
-  darkMode?: boolean;
 }
 
-export function DigimonDetails({ digimon, onClose, onDigimonClick, darkMode }: DigimonDetailsProps) {
+export function DigimonDetails({ digimon, onClose, onDigimonClick }: DigimonDetailsProps) {
   const [activeTab, setActiveTab] = useState<'evolutions' | 'dna'>('evolutions');
   const { formatRequirements } = useEvolutionRequirements();
 
@@ -33,37 +32,30 @@ export function DigimonDetails({ digimon, onClose, onDigimonClick, darkMode }: D
   const formattedDnaReqs = formatRequirements(dnaEvoReqs);
 
   return (
-    <div
-      className={`rounded-xl shadow-2xl overflow-hidden max-w-md w-full mx-4 ${
-        darkMode ? 'bg-[#3e3d32]' : 'bg-white'
-      }`}
-    >
+    <div className="dw-ui dw-modal dw-cut">
       <DigimonDetailsHeader digimon={digimon} onClose={onClose} />
 
       <EvolutionTabNavigation
         activeTab={activeTab}
         onTabChange={setActiveTab}
         hasDnaData={hasDnaData}
-        darkMode={darkMode}
       />
 
-      <div className="p-6 space-y-6 max-h-[60vh] overflow-y-auto">
+      <div className="dw-modal-body">
         {activeTab === 'evolutions' && (
           <>
             <EvolutionPathSection
               title="Evolves From"
               evolutions={evolvesFrom}
               onDigimonClick={onDigimonClick}
-              darkMode={darkMode}
             />
             <EvolutionPathSection
               title="Evolves To"
               evolutions={evolvesTo}
               onDigimonClick={onDigimonClick}
-              darkMode={darkMode}
             />
             {!hasEvolutionData && (
-              <div className={`text-center py-4 ${darkMode ? 'text-[#a6a49f]' : 'text-gray-500'}`}>
+              <div className="dw-none">
                 No evolution data available
               </div>
             )}
@@ -74,22 +66,19 @@ export function DigimonDetails({ digimon, onClose, onDigimonClick, darkMode }: D
           <>
             {dnaReqs ? (
               <div>
-                <h3 className={`mb-3 ${darkMode ? 'text-[#f8f8f2]' : 'text-gray-900'}`}>
-                  Evolves From
-                </h3>
-                <div className="space-y-3">
+                <h3>Evolves From</h3>
+                <div className="dw-list">
                   {Array.isArray(possibleDigimon) && possibleDigimon.length > 0 && (
                     <DnaPartnerDisplay
                       possibleDigimon={possibleDigimon}
                       onDigimonClick={onDigimonClick}
-                      darkMode={darkMode}
                     />
                   )}
-                  <DnaRequirementsBox formattedReqs={formattedDnaReqs} darkMode={darkMode} />
+                  <DnaRequirementsBox formattedReqs={formattedDnaReqs} />
                 </div>
               </div>
             ) : (
-              <div className={`text-center py-4 ${darkMode ? 'text-[#a6a49f]' : 'text-gray-500'}`}>
+              <div className="dw-none">
                 No DNA evolution data available
               </div>
             )}

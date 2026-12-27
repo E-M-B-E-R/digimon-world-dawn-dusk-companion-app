@@ -1,21 +1,16 @@
 interface DnaRequirementsBoxProps {
   formattedReqs?: string;
-  darkMode?: boolean;
 }
 
-export function DnaRequirementsBox({ formattedReqs, darkMode }: DnaRequirementsBoxProps) {
+export function DnaRequirementsBox({ formattedReqs }: DnaRequirementsBoxProps) {
   return (
-    <div className={`p-3 rounded-lg ${darkMode ? 'bg-[#49483e]' : 'bg-gray-50'}`}>
-      <div className={`text-sm font-medium mb-2 ${darkMode ? 'text-[#f8f8f2]' : 'text-gray-900'}`}>
-        Requirements
-      </div>
-      <div className={`text-sm ${darkMode ? 'text-[#a6a49f]' : 'text-gray-600'}`}>
-        {formattedReqs ? (
-          formattedReqs.split('\n').map((line, i) => <div key={i}>{line}</div>)
-        ) : (
-          'No requirements'
-        )}
-      </div>
+    <div className="dw-box dw-cut-sm">
+      <h4>Requirements</h4>
+      {formattedReqs ? (
+        formattedReqs.split('\n').map((line, i) => <span key={i} className="dw-meta">{line}</span>)
+      ) : (
+        <span className="dw-meta">No requirements</span>
+      )}
     </div>
   );
 }
