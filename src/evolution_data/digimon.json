@@ -3652,6 +3652,7 @@
   {
     "id": 320,
     "fullName": "Devitamamon",
+    "gifName": ["Devitamon"],
     "evoReqs": {
       "level": 50,
       "attack": 250,
@@ -4284,6 +4285,7 @@
       "Milleniumon"
     ],
     "fullName": "Millenniummon",
+    "gifName": ["Milleniummon"],
     "habitat": "Unknown",
     "stage": "Mega",
     "exclusive": "Dusk"
@@ -4414,6 +4416,7 @@
       "Chronomon Holy Mode (ChronomonHM)"
     ],
     "fullName": "Chronomon Holy Mode",
+    "gifName": ["Chronomon"],
     "habitat": "Unknown",
     "stage": "Mega"
   },
@@ -4605,6 +4608,7 @@
   {
     "id": 396,
     "fullName": "Duftmon",
+    "gifName": ["Duftmon-1"],
     "habitat": "Unknown",
     "stage": "Mega"
   },
