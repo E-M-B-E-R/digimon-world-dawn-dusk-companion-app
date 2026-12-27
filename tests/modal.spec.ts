@@ -53,7 +53,7 @@ test.describe('Digimon Details Modal', () => {
 
     const evolutionsTab = page.getByRole('button', { name: /^Evolutions$/ });
     await expect(evolutionsTab).toBeVisible();
-    await expect(evolutionsTab).toHaveClass(/border-b-2/);
+    await expect(evolutionsTab).toHaveClass(/is-active/);
   });
 
   test('switches to DNA Evolution tab when clicked', async ({ page }) => {
@@ -72,7 +72,7 @@ test.describe('Digimon Details Modal', () => {
     await expect(dnaTab).toBeVisible();
     await expect(dnaTab).toBeEnabled();
     await dnaTab.click();
-    await expect(dnaTab).toHaveClass(/border-b-2/);
+    await expect(dnaTab).toHaveClass(/is-active/);
   });
 
   test('shows the Digimon image in the modal header', async ({ page }) => {

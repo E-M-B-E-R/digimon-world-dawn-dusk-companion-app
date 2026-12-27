@@ -1,23 +1,19 @@
-import { useState, useEffect, useRef } from 'react';
+import { ComponentProps, useState, useEffect, useRef } from 'react';
 import { Digimon, Evolution, DigimonStage } from '../../types/digimon';
-import { Search, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { useVerticalEvolutionTree } from '../../hooks/useVerticalEvolutionTree';
 import { useDigimonSearch } from '../../hooks/useDigimonSearch';
 import { isArmorDigimon } from '../../constants/armorDigimon';
 import { DigimonSearchBar } from '../shared/DigimonSearchBar';
+import { AppHeader } from '../shared/AppHeader';
 
 interface VerticalEvolutionViewProps {
   digimonData: Digimon[];
   evolutions: Evolution[];
   onDigimonClick: (id: string) => void;
+  headerProps: Omit<ComponentProps<typeof AppHeader>, 'title' | 'subtitle' | 'children'>;
   darkMode: boolean;
-  setDarkMode: (value: boolean) => void;
-  headerColor: string;
-  setHeaderColor: (value: string) => void;
   lineColor: string;
-  setLineColor: (value: string) => void;
-  currentView?: 'evolution' | 'team';
-  setCurrentView?: (view: 'evolution' | 'team') => void;
   initialRootDigimonId?: string;
 }
 
@@ -36,14 +32,9 @@ export function VerticalEvolutionView({
   digimonData,
   evolutions,
   onDigimonClick,
+  headerProps,
   darkMode,
-  setDarkMode,
-  headerColor,
-  setHeaderColor,
   lineColor,
-  setLineColor,
-  currentView,
-  setCurrentView,
   initialRootDigimonId,
 }: VerticalEvolutionViewProps) {
   const [positions, setPositions] = useState<DigimonPosition[]>([]);
@@ -168,79 +159,18 @@ export function VerticalEvolutionView({
           : 'bg-gradient-to-br from-slate-100 via-slate-200 to-slate-300'
       }`}
     >
-      <header
-        className="text-white sticky top-0 z-50 shadow-lg flex-shrink-0"
-        style={{ backgroundColor: headerColor }}
-      >
-        <div className="px-4 py-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="w-10" />
-            <h1 className="text-2xl">Digimon Evolution</h1>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setDarkMode(!darkMode)}
-                className="p-2 hover:bg-white/10 rounded-lg transition-colors"
-              >
-                {darkMode ? <Sun size={20} /> : <Moon size={20} />}
-              </button>
-            </div>
-          </div>
-
-          {setCurrentView && (
-            <div className="flex gap-2">
-              <button
-                onClick={() => setCurrentView('evolution')}
-                className={`flex-1 py-2 px-4 rounded-lg transition-colors ${
-                  currentView === 'evolution'
-                    ? 'bg-white/20 text-white font-medium'
-                    : 'text-white/70 hover:bg-white/10'
-                }`}
-              >
-                Evolution Tree
-              </button>
-              <button
-                onClick={() => setCurrentView('team')}
-                className={`flex-1 py-2 px-4 rounded-lg transition-colors ${
-                  currentView === 'team'
-                    ? 'bg-white/20 text-white font-medium'
-                    : 'text-white/70 hover:bg-white/10'
-                }`}
-              >
-                My Team
-              </button>
-            </div>
-          )}
-
-          <div className="flex items-center gap-4 justify-center">
-            <div className="flex items-center gap-2">
-              <label className="text-xs text-white opacity-90">Theme:</label>
-              <input
-                type="color"
-                value={headerColor}
-                onChange={e => {
-                  setHeaderColor(e.target.value);
-                  setLineColor(e.target.value);
-                }}
-                className="w-8 h-8 rounded cursor-pointer border-2 border-white"
-              />
-            </div>
-          </div>
-
-          <div className="relative max-w-md mx-auto">
-            <DigimonSearchBar
-              query={query}
-              suggestions={suggestions}
-              showSuggestions={showSuggestions}
-              onSearch={handleSearch}
-              onFocus={() => setShowSuggestions(true)}
-              onSelect={handleSelectFromSearch}
-              placeholder="Search Digimon..."
-              darkMode={darkMode}
-              showType
-            />
-          </div>
-        </div>
-      </header>
+      <AppHeader title="Digimon Evolution" {...headerProps}>
+        <DigimonSearchBar
+          query={query}
+          suggestions={suggestions}
+          showSuggestions={showSuggestions}
+          onSearch={handleSearch}
+          onFocus={() => setShowSuggestions(true)}
+          onSelect={handleSelectFromSearch}
+          placeholder="Search Digimon..."
+          showType
+        />
+      </AppHeader>
 
       {currentRootDigimon && (
         <div className="px-4 py-4 flex-shrink-0">
